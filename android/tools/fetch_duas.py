@@ -48,7 +48,10 @@ DUA_TITLE = "دعاء يوم {} - الإمام زين العابدين (ع)"
 EXTRAS = [
     ("dua_sabah",      "دعاء الصباح",                 "html",  "https://www.duas.org/mobile/dua-sabah.html",
      "https://mp3.duas.org/sabah%20ali%20bouhamad.mp3"),
-    ("ziyara_ashura",  "زيارة عاشوراء",               "json",  ("ziyarat-imam-hussain-ashura", [0], "segments"),
+    # the closing line is said three times; the recording (8.6 min) fits main text + closing line at ~0.68 words/second
+    ("dua_ahd",        "دعاء العهد",                  "json",  ("dua-ahad", [1, 3], "data", {3: " (ثلاث مرات)"}),
+     "https://mp3.duas.org/dua_ahad_ali_fani.mp3"),
+    ("ziyara_ashura",  "زيارة عاشوراء",               "json",  ("ziyarat-imam-hussain-ashura", [1], "data"),
      "https://mp3.duas.org/ziyarat-ashura-imam-hussain.mp3"),
     ("ziyara_warith",  "زيارة وارث",                  "json",  ("ziyarat-waritha-imam-husain", [0], "data"),
      "https://mp3.duas.org/ziyarat/ziarat-warisa.mp3"),
@@ -64,7 +67,8 @@ ARABIC = re.compile(r"[\u0600-\u06FF]")
 
 def extra_text(kind, src):
     if kind == "json":
-        slug, idxs, field = src
+        slug, idxs, field = src[:3]
+        suffix = src[3] if len(src) > 3 else {}
         items = json.loads(get(f"https://www.duas.org/data_v2/{slug}.json"))["duas"]
         parts = []
         for i in idxs:
@@ -72,6 +76,8 @@ def extra_text(kind, src):
                 lines = [x["arabic"].strip() for x in items[i].get("segments", []) if x.get("arabic")]
             else:   # "data": three lines per phrase (Arabic, transliteration, English)
                 lines = [l.strip() for l in items[i]["data"].split("\n") if ARABIC.search(l)]
+            if i in suffix and lines:
+                lines[-1] += suffix[i]
             parts.append("\n".join(lines))
         text = "\n\n".join(parts)
     else:       # old-format page: Arabic lives in <a1> tags; stop before the optional "Sahifa Alavia" addition
@@ -84,7 +90,7 @@ def extra_text(kind, src):
             if ARABIC.search(t):
                 lines.append(t)
         text = "\n".join(lines)
-    return text.translate(NORMALIZE)
+    return text.translate(NORMALIZE).replace("يَامَوْلايَ", "يَا مَوْلايَ")   # spacing typo in the source
 
 
 def get(url):
