@@ -58,6 +58,8 @@ EXTRAS = [
     # the recording (about 9 min) matches the first four text blocks of the page at ~0.9 words/second
     ("ziyara_abbas",   "زيارة أبي الفضل العباس (ع)",  "json",  ("ziyarat-hazrat-abbas-as", [1, 3, 5, 7], "segments"),
      "https://mp3.duas.org/ziyarat/ziyarat-hzabbas.mp3"),
+    ("ziyara_jamia",   "زيارة الجامعة الكبيرة",       "json",  ("ziyarat-jamia-kabeera", [0], "segments"),
+     "https://mp3.duas.org/ziyarah%20jamia%20-%20hojarat.mp3"),
 ]
 
 # Farsi/Urdu letter forms sometimes used in the source text -> the Arabic forms
